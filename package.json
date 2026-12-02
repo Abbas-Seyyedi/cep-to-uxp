@@ -1,0 +1,50 @@
+{
+  "name": "cep2uxp",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Early Windows app that builds a UXP project shell from an Adobe CEP extension.",
+  "author": "Abbas Seyyedi",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Abbas-Seyyedi/cep-to-uxp.git"
+  },
+  "main": "electron/main.js",
+  "bin": {
+    "cep2uxp": "./src/cli.js"
+  },
+  "scripts": {
+    "start": "electron .",
+    "demo": "node src/cli.js fixtures/sample-cep --out dist/sample-uxp",
+    "test": "node --test",
+    "pack": "electron-builder --win dir"
+  },
+  "build": {
+    "appId": "com.cep2uxp.desktop",
+    "productName": "CEP to UXP",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "electron/**/*",
+      "app/**/*",
+      "src/**/*",
+      "package.json"
+    ],
+    "asar": true,
+    "win": {
+      "target": "dir",
+      "signAndEditExecutable": false
+    }
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "devDependencies": {
+    "electron": "^33.4.11",
+    "electron-builder": "^25.1.8"
+  },
+  "dependencies": {
+    "acorn": "^8.18.0"
+  }
+}

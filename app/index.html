@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'" />
+  <title>CEP to UXP</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header>
+    <div>
+      <h1>CEP to UXP</h1>
+      <p>Early release, still in development. This app builds a UXP project shell from a CEP extension. Host-call rewriting is experimental.</p>
+    </div>
+    <span id="version"></span>
+  </header>
+  <main>
+    <section class="setup">
+      <div class="field">
+        <label for="input">1. Project folder</label>
+        <p class="hint">Select the Bolt source folder, the built CEP folder (the one that contains CSXS\manifest.xml, often dist\cep), or the folder where a ZXP was extracted. A ZXP file is the install package. The app checks the project before it converts.</p>
+        <ul id="checks" class="checks" hidden></ul>
+        <div class="row">
+          <input id="input" type="text" readonly placeholder="No folder selected" />
+          <button id="pick-input" type="button">Browse</button>
+        </div>
+        <p id="located" class="hint" hidden></p>
+      </div>
+      <div class="field">
+        <label for="output">2. Save the UXP project to</label>
+        <p class="hint">A new folder. The original CEP extension is not changed.</p>
+        <div class="row">
+          <input id="output" type="text" readonly placeholder="Choose a CEP folder first" />
+          <button id="pick-output" type="button">Browse</button>
+        </div>
+      </div>
+      <div class="options">
+        <label>Host
+          <select id="host">
+            <option value="">Automatic</option>
+            <option value="PS">Photoshop</option>
+            <option value="premierepro">Premiere Pro</option>
+            <option value="ID">InDesign</option>
+            <option value="AME">Media Encoder</option>
+            <option value="aftereffects">After Effects</option>
+            <option value="AI">Illustrator</option>
+          </select>
+        </label>
+        <label>Strategy
+          <select id="strategy">
+            <option value="auto">Automatic</option>
+            <option value="native">Native UXP panel</option>
+            <option value="webview">Keep the UI in a WebView</option>
+            <option value="hybrid">Hybrid</option>
+          </select>
+        </label>
+      </div>
+      <details id="ai-panel" class="ai-panel" open>
+        <summary>3. AI fixes (optional)</summary>
+        <div class="ai-body">
+          <p class="hint">Optional, and still in development. Convert works without a key and builds the UXP shell. Turn on AI only if you want ChatGPT or Claude to try the remaining host calls. The key stays on this computer.</p>
+          <label class="sub" for="provider">Service
+            <select id="provider">
+              <option value="openai">ChatGPT</option>
+              <option value="claude">Claude</option>
+            </select>
+          </label>
+          <label class="sub" for="api-key">API key</label>
+          <input id="api-key" type="password" autocomplete="off" spellcheck="false" placeholder="Paste your API key" />
+          <p id="key-hint" class="hint"></p>
+          <p class="sub">Mode</p>
+          <label class="check tight"><input id="mode-full" type="radio" name="ai-mode" value="full" checked /> Full rewrite: port the ExtendScript host code and every CEP section of the UI</label>
+          <p class="hint">The app reads your code, finds every section that uses ExtendScript, evalScript, cep.fs, or Node, and sends each section with the host's UXP API reference. The rewritten code is checked before it is saved. This sends your source code to the API and uses more tokens.</p>
+          <div class="ai-grid">
+            <label class="sub">Section limit
+              <input id="max-sections" type="number" min="1" max="2000" step="1" />
+            </label>
+          </div>
+          <label class="check tight"><input id="mode-calls" type="radio" name="ai-mode" value="calls" /> Single calls: patch only evalScript and cep.fs lines</label>
+          <div id="calls-options">
+            <label class="check tight"><input id="allow-eval" type="checkbox" checked /> evalScript calls, rewritten to that host's API</label>
+            <label class="check tight"><input id="allow-fs" type="checkbox" checked /> File calls such as cep.fs</label>
+            <p class="hint">In this mode, Node modules, panel resize, keyboard shortcuts, cep.process, and evalScript text built at runtime are not sent.</p>
+          </div>
+          <label class="sub" for="extra">Extra instructions</label>
+          <textarea id="extra" rows="4" maxlength="2000" placeholder="Optional. Example: Prefer the Premiere project API. Do not rename panel buttons."></textarea>
+          <p class="hint">Added to every task. Code that does not parse or still uses CEP is rejected, and APIs outside the reference are flagged in the report.</p>
+          <div class="row">
+            <button id="test-ai" type="button">Test connection</button>
+            <button id="save-ai" type="button">Save</button>
+            <button id="clear-ai" type="button">Clear key</button>
+          </div>
+          <label class="check"><input id="use-ai" type="checkbox" /> Use AI after convert</label>
+          <p id="ai-status" class="hint"></p>
+        </div>
+      </details>
+      <div class="row">
+        <button id="convert" class="primary" type="button">Convert</button>
+        <button id="cancel" type="button" hidden>Cancel AI</button>
+      </div>
+      <p id="progress" class="hint" hidden></p>
+      <p id="notice" class="notice" hidden></p>
+      <p id="error" class="error" hidden></p>
+    </section>
+    <section id="results" hidden></section>
+  </main>
+  <script src="renderer.js"></script>
+</body>
+</html>
